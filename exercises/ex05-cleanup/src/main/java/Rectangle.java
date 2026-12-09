@@ -7,7 +7,7 @@ public class Rectangle {
   private double height;
 
   /**
-   * The contructor of a rectangle; to set up an object's starting state.
+   * The constructor of a rectangle; to set up an object's starting state.
    *
    * @param w - the width of the rectangle
    * @param h - the height of the rectangle
@@ -27,7 +27,7 @@ public class Rectangle {
   }
 
   /**
-   * Scales the rectangle by miltiplying both its width and height by a given factor.
+   * Scales the rectangle by multiplying both its width and height by a given factor.
    *
    * @param factor - the number to multiply each side by
    */
