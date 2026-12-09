@@ -5,12 +5,12 @@ import java.nio.file.Path;
 
 /**
  * Exercise (Chapter: APIs, JSON, and Files) — reading data from a file into objects.
- *
+ * <p>
  * This exercise practises reading data from a file and building a structure of
  * objects to represent it. You will complete two methods:
  * {@link #loadTriangle(String)} and {@link #retrieve(String)}.
  * Edit only this file.
- *
+ * <p>
  * A {@code NumberTriangle} is like a tree, but some nodes in the structure have
  * two parents. The structure is shown below. Observe that the parents of e are b
  * and c, whereas d and f each only have one parent. Each row is complete and will
@@ -23,15 +23,15 @@ import java.nio.file.Path;
  *              d   e   f
  *            h   i   j   k
  * </pre>
- *
+ * <p>
  * The sharing of nodes between rows is the interesting part: if {@code base} refers
  * to the topmost object, then {@code base.left.right == base.right.left} — they are
  * the very same object (aliasing), not two equal copies.
- *
+ * <p>
  * This class is minimally defined and is only intended to be constructed using the
  * {@link #loadTriangle(String)} method. There is no code enforcing the structure
  * described above, and you do not have to write any either.
- *
+ * <p>
  * Relevant reading: the file-reading section of the "APIs, JSON, and Files" chapter.
  */
 public class NumberTriangle {
@@ -90,9 +90,9 @@ public class NumberTriangle {
    * Follows path through this NumberTriangle structure ('l' = left; 'r' = right) and
    * returns the root value at the end of the path. An empty string returns the root
    * of this NumberTriangle.
-   *
+   * <p>
    * You can decide if you want to use a recursive or an iterative approach.
-   *
+   * <p>
    * You can assume that:
    * <ul>
    *   <li>the length of path is less than the height of this NumberTriangle structure;</li>
@@ -103,22 +103,23 @@ public class NumberTriangle {
    * @return the root value at the location indicated by path
    */
   public int retrieve(String path) {
-    // TODO: walk the path one character at a time, starting from this object.
-    //       For each character, move to the left child (if it is 'l') or the
-    //       right child (if it is 'r'). When the path runs out, return the root
-    //       value of wherever you ended up. An empty path means "stay here".
-    //       Hint: String#charAt(int) and String#length() are all you need for the
-    //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    if (path.isEmpty()) {
+      return root;
+    }
+    String rest = path.substring(1);
+    if (path.charAt(0) == 'l') {
+      return left.retrieve(rest);
+    }
+    return right.retrieve(rest);
   }
 
   /**
    * Reads in the NumberTriangle structure from a file.
-   *
+   * <p>
    * You may assume that it is a valid format with a height of at least 1, so there
    * is at least one line with a number on it to start the file. Numbers on a line
    * are separated by spaces. See {@code input_tree.txt} for an example.
-   *
+   * <p>
    * The first row is the root of the NumberTriangle (call it 0).
    * The second line contains the two children of the root (call them 1L and 1R).
    * The third line contains the three numbers corresponding to:
@@ -139,19 +140,19 @@ public class NumberTriangle {
    *         /  \  /  \
    *       2LL  2LR*  2RR    *2LR == 2RL
    * </pre>
-   *
+   * <p>
    * Hint 0: Start by making a plan and scaffolding what you plan to do. If you are
    *         still finding it hard to "think in Java", write some comments describing
    *         what you want to do first.
-   *
+   * <p>
    * Hint 1: Think about what you need to keep track of on each iteration of the loop
    *         and make appropriate variables to store those things. Working through
    *         {@code little_tree.txt} by hand should help you develop the general logic.
-   *
+   * <p>
    * Hint 2: Related to Hint 1, think about how to connect NumberTriangle objects
    *         between adjacent rows in the structure. Remember that the row you just
    *         built becomes the children of the row before it.
-   *
+   * <p>
    * Hint 3: If you are still stuck, look for a subproblem that you can solve, then
    *         design the logic of your solution around a helper method that you
    *         implement separately. Decomposing a problem this way makes it much more
@@ -166,25 +167,27 @@ public class NumberTriangle {
     // to work with when reading a file line by line. See the file-reading section
     // of the "APIs, JSON, and Files" chapter.
     BufferedReader br = Files.newBufferedReader(Path.of(fname));
-
-    // TODO: define any variables that you want to use to keep track of things
-    //       between iterations of the loop below (for example, the row of
-    //       NumberTriangle objects that you built on the previous iteration).
+    NumberTriangle[] previous = null;
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
 
     String line = br.readLine();
     while (line != null) {
-
-      // Remove this line when you are done; it is here so that the starter code
-      // prints the contents of the file when you run it.
-      System.out.println(line);
-
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
+      String[] numbers = line.split("\\s+");
+      NumberTriangle[] row = new NumberTriangle[numbers.length];
+      for (int i = 0; i < numbers.length; i++) {
+        row[i] = new NumberTriangle(Integer.parseInt(numbers[i]));
+      }
+      if (previous == null) {
+        top = row[0];
+      } else {
+        for (int i = 0; i < previous.length; i++) {
+          previous[i].setLeft(row[i]);
+          previous[i].setRight(row[i + 1]);
+        }
+      }
+      previous = row;
 
       // read the next line
       line = br.readLine();
